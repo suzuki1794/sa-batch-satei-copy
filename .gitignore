@@ -1,0 +1,32 @@
+# Git＆IDE
+/.git/
+/.vscode/
+
+# 管理下の外部ライブラリ
+/vendor/
+
+# 書込用
+/storage/
+
+# 環境別ファイル
+/env.php
+/config/env.*
+/view/**/*.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# その他
+*.log
+*.lock
+!/composer.lock
+*.tmp
+*.zip
+*.gz
+
+# メモ|デバッグ|テスト|運用|など
+__*
+
+# LB health check用
+/public/healthcheck.html

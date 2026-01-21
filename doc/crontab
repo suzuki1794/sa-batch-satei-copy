@@ -1,0 +1,5 @@
+MAILTO="sa-syslog@windmark.jp"
+
+00 */1 * * * /var/www/bs/console/run check_running_request >> /var/www/bs/storage/log/cron/cron.`date +\%Y\%m`.log 2>&1
+05 00 * * * /var/www/bs/console/run daily >> /var/www/bs/storage/log/cron/cron.`date +\%Y\%m`.log 2>&1
+30 07 * * * /var/www/bs/console/run daily_report >> /var/www/bs/storage/log/cron/cron.`date +\%Y\%m`.log 2>&1

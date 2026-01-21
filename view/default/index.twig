@@ -1,0 +1,330 @@
+{% include(path('/common/.header.twig')) %}
+
+<div class="howto" style="position:absolute;right: 0;top:0;margin:15px 0 15px;display:inline-block;width:calc(100% - 400px);font-size: 13px;">  
+	<div style="font-weight:bold;">バッチ査定の使い方　<span style="color:#f00;">不都合が発生した場合は<a href="mailto:asp@styleact.onmicrosoft.com">asp運用</a>に随時ご連絡ください。</span></div>  
+	<ul style="padding-left:15px;">
+		<li>zipファイルをアップロードする場合は必ず中身はcsv。拡張子を除いて同名にしてください。</li>
+		<li>アップロードするファイルは、<span style="font-weight:bold;color:#f00;">100万行以内、および、300MB以内</span>にしてください。<a href="/manual.html#0_2" target="_blank">参考：「アップロードするCSVについて」</a></li>
+		<li><a href="manual.html" target="_blank">「バッチ査定マニュアル」</a>　<a href="manual.html#1" target="_blank">「コード早見表」</a>　<a href="download/バッチ査定_IN.csv">「INファイルのダウンロード」</a></li>
+		<li><a href="manual.html#3" target="_blank">「サンプルの除外方法」</a>
+			<div>「築年数」、「専有面積」、「最上階」、「町丁目コード」この4つの値を全て入力した時、以下の条件に該当するサンプルが除外されます。
+			<br>
+				・築年数-1 以上 ～ 築年+1 以下<br>
+				・町丁目コードが同じ<br>
+				・専有面積の小数第一位で四捨五入した整数が同じ<br>
+				・最上階が同じ<br>
+			</div>
+		</li>
+	</ul>
+</div>
+
+<form id="form_upload" method="post" action="" enctype="multipart/form-data">
+<input type="hidden" name="act" value="send">
+<div style="margin:20px 0">
+	<div id="dropArea">
+		ここにファイルをドロップしてください
+		<div style="margin:10px 0">
+			<input type="file" name="upload_file" id="upload-file" accept="text/csv,text/plain,application/zip">
+		</div>
+	</div>
+	<div style="margin:15px 0">
+		<button type="button" onclick="upload_csv_file()">アップロード</button>
+	</div>
+</div>
+</form>
+
+<div style="margin:20px 0">
+	<div style="margin:10px 0">
+		表示件数
+		<select name="valuation_list_limit" id="valuation-list-limit">
+			<option value="10">10</option>
+			<option value="20" selected>20</option>
+			<option value="50">50</option>
+			<option value="100">100</option>
+			<option value="200">200</option>
+		</select>
+		<button type="button" onclick="draw_valuation_table()">リロード</button>
+		<label><input type="checkbox" id="auto-reload-toggle" class="toggle" checked>自動リロード</label>
+	</div>
+	<div id="valuation-table-wrap">
+	<table id="valuation-table"></table>
+	</div>
+</div>
+
+<div id="modal-loader" style="display:none;"><div class="loader"></div></div>
+
+<style>
+/* loader */
+#modal-loader {
+	position: fixed; 
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(240, 240, 240, 0.5);
+	z-index: 999;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	align-content: center;
+}
+#modal-loader .loader {
+	width: 50px;
+	height: 50px;
+	margin: auto;
+	border-radius: 50%;
+	border: 5px solid #ddd;
+	border-top-color: #5b9bd5;
+	animation: spin 1s infinite linear;
+}
+@keyframes spin {
+	from { transform: rotate(0); }
+	to { transform: rotate(360deg); }
+}
+
+/* ドロップエリア */
+#dropArea {
+	width: 300px;
+	height: 100px;
+	padding: 10px;
+	border: 2px dashed #999;
+	background: #eaeff7;
+}
+#dropArea.dragover {
+	background: #d2deef;
+}
+
+/* 一覧 */
+#valuation-table {
+	border-collapse: collapse;
+	border: 2px solid #eee;
+}
+#valuation-table tr:nth-child(even) {
+	background-color: #eaeff7;
+}
+#valuation-table tr:nth-child(odd) {
+	background-color: #d2deef;
+}
+#valuation-table th, #valuation-table td {
+	padding: 4px 6px;
+	max-width: 250px;
+	overflow-wrap: break-word;
+	vertical-align: top;
+	border: 1px solid #eee;
+	font-weight: normal;
+}
+#valuation-table th {
+	background-color: #5b9bd5;
+	color: #fff;
+}
+#valuation-table .right {
+	text-align: right;
+}
+#valuation-table .link {
+	cursor: pointer;
+	color: #9cd;
+}
+
+/* トグルボタン */
+input[type="checkbox"].toggle {
+	appearance: none;
+	background-color: #555;
+	border-radius: 0.5em;
+	height: 1em; 
+	width: 2em;
+}
+input[type="checkbox"].toggle:checked {
+	background-color: #369;
+}
+input[type="checkbox"].toggle::before {
+	background-color: #999;
+	border-radius: 0.5em;
+	content: "";
+	display: inline-block;
+	height: 1em;
+	transition: margin-left .2s cubic-bezier(.07, .95, 0, 1);
+	width: 1em;
+}
+input[type="checkbox"].toggle:checked::before {
+	background-color: #6cf;
+	margin-left: 1em;
+}
+</style>
+
+<script>
+/**
+ * アップロード関連
+ */
+const file_area = document.getElementById('dropArea');
+const upload_file = document.getElementById('upload-file');
+file_area.addEventListener('dragover', function(e){
+	e.preventDefault();
+	file_area.classList.add('dragover');
+});
+file_area.addEventListener('dragleave', function(e){
+	e.preventDefault();
+	file_area.classList.remove('dragover');
+});
+file_area.addEventListener('drop', function(e){
+	e.preventDefault();
+	file_area.classList.remove('dragover');
+	upload_file.files = e.dataTransfer.files;
+});
+
+// ファイルのアップロードと査定要求
+async function upload_csv_file() {
+	const file = upload_file.files[0] ?? null;
+	const file_name = file ? '' + file.name : '';
+	const file_ext = file_name === '' || file_name.lastIndexOf('.') === -1 ? null : file_name.split('.').pop();
+	if (file_name === '') {
+		window.alert('ファイルが指定されていません');
+		return;
+	} else if (file_ext !== 'csv' && file_ext !== 'txt' && file_ext !== 'zip') {
+		window.alert('対応していない拡張子です');
+		upload_file.value = null;
+		return;
+	}
+	const fd = new FormData();
+	fd.append('upload_file', file);
+	showLoader();
+	const response = await fetch('/api/request_valuate', {
+		method: 'POST', cache: 'no-cache', mode: 'same-origin', credentials: 'same-origin', body: fd
+	});
+	const result = await response.json();
+	if (!result.success) {
+		const message = result.error.message ? "\n" + result.error.message : '';
+		window.alert('査定要求に失敗しました' + message);
+	}
+	upload_file.value = null;
+	set_reload_timer(500); // タイマー起動(0.5秒)
+	showLoader(false);
+}
+
+/**
+ * リクエストリスト関連
+ */
+const auto_reload_time_default = 10000;
+const auto_reload_time_lv1 = 5000;
+const auto_reload_time_lv2 = 3000;
+let auto_reload_time = auto_reload_time_default;
+const request_status = {{ request_status_json|raw }};
+const valuation_table_wrap = document.getElementById('valuation-table-wrap');
+const valuation_table = document.getElementById('valuation-table');
+const auto_reload_toggle = document.getElementById('auto-reload-toggle');
+const valuation_list_limit = document.getElementById('valuation-list-limit');
+let timer_id = null;
+
+// 査定要求一覧テーブルを描画
+function draw_valuation_table() {
+	set_reload_timer(null);
+	// APIからデータを取得してテーブルを描画
+	const xhr = new XMLHttpRequest();
+	showLoader();
+	xhr.addEventListener('load', function() {
+		if (this.readyState == 4 && this.status == 200 && this.response.success) {
+			const requests = this.response.data;
+			const new_tbl = document.createElement('table');
+			const header_row = new_tbl.insertRow();
+			header_row.classList.add('th');
+			header_row.innerHTML = '<th>ID</th><th>アップロード時刻</th><th>開始時刻</th><th>完了時刻</th><th>入力ファイル</th><th>件数</th><th>出力ファイル</th><th>ステータス</th>';
+			let running_row_num = null; // 処理中の要求の総レコード数(の最小数)
+			Object.keys(requests).forEach(function (key) {
+				const row = new_tbl.insertRow();
+				row.classList.add('td');
+				let status_title = request_status[requests[key].status ?? ''];
+				if (requests[key].status == 2) { // (2)処理中
+					status_title += ' [' + Number(requests[key].completed_row_num).toLocaleString() + '/' + Number(requests[key].input_row_num).toLocaleString() + '件]';
+				} else if (requests[key].status == 0) { // (0)準備中
+					status_title += ' [' + Number(requests[key].completed_row_num).toLocaleString() + '件]';
+				}
+				if (requests[key].status == 0 || requests[key].status == 1 || requests[key].status == 2) { // (0)準備中, (1)処理待ち, (2)処理中
+					if (requests[key].operation_request == 1) {
+						status_title += ' [キャンセル要求中]';
+					} else {
+						status_title += ' <button type="button" onclick="cancelRequest(' + requests[key].request_id + ')">中止</button>';
+					}
+				}
+				if (requests[key].status == 0) { // (0)準備中
+					running_row_num = 0;
+				} else if (requests[key].status == 2) { // (2)処理中
+					if (running_row_num === null || running_row_num < requests[key].input_row_num) {
+						running_row_num = requests[key].input_row_num;
+					}
+				}
+				row.innerHTML = '<td>' + requests[key].request_id + '</td>'
+					+ '<td>' + (requests[key].upload_date ?? '') + '</td>'
+					+ '<td>' + (requests[key].start_date ?? '') + '</td>'
+					+ '<td>' + (requests[key].complete_date ?? '') + '</td>'
+					+ '<td>' + (requests[key].upload_filename ?? '') + '</td>'
+					+ '<td class="right">' + (requests[key].input_row_num ?? '') + '</td>'
+					+ '<td>' + (requests[key].output_filename ? '<a href="/download_result?request_id=' + requests[key].request_id + '">' + requests[key].output_filename + '</a>' : '') + '</td>'
+					+ '<td>' + (status_title ?? '') + '</td>'
+				;
+			});
+			auto_reload_time = running_row_num !== null && running_row_num <= 3000 ? auto_reload_time_lv2 : (running_row_num !== null && running_row_num <= 10000 ? auto_reload_time_lv1 : auto_reload_time_default); // 処理中の要求がある場合はその総レコード数に合わせて自動リロードのタイマーを短く設定、なければ元の時間に戻す
+			valuation_table_wrap.innerHTML = ''; // 既存のテーブル要素を削除
+			new_tbl.id = 'valuation-table';
+			valuation_table_wrap.appendChild(new_tbl); // 新しいテーブル要素を追加
+		} else {
+			window.alert('データを取得できませんでした。');
+		}
+		if (auto_reload_toggle.checked) { // 自動リロードが有効なら
+			set_reload_timer(auto_reload_time); // タイマー起動
+		}
+		showLoader(false);
+	});
+	xhr.open('GET', '/api/get_request_list?limit=' + valuation_list_limit.value);
+	xhr.responseType = 'json';
+	xhr.send();
+}
+
+// キャンセル要求
+async function cancelRequest(request_id) {
+	if (!window.confirm('[ID: ' + request_id + '] をキャンセルしますか？')) {
+		return;
+	}
+	showLoader();
+	const response = await fetch('/api/cancel_request?request_id=' + request_id, {method: 'GET', cache: 'no-cache', mode: 'same-origin', credentials: 'same-origin'});
+	const result = await response.json();
+	if (!result.success) {
+		const message = result.error.message ? "\n" + result.error.message : '';
+		window.alert('キャンセル要求に失敗しました' + message);
+	}
+	draw_valuation_table(); // 再描画
+	showLoader(false);
+}
+
+// リロードタイマの初期化
+function set_reload_timer(time = null) {
+	if (timer_id) { // 既に起動していたらauto_reloadのオンオフに関わらずまず解除
+		window.clearInterval(timer_id);
+		timer_id = null;
+	}
+	if (time) {
+		timer_id = window.setInterval(draw_valuation_table, time); // 新たにタイマー起動
+	}
+}
+
+// 自動リロードのオンオフ時のタイマー制御
+auto_reload_toggle.addEventListener('change', function() {
+	if (this.checked) {
+		set_reload_timer(auto_reload_time);
+	} else {
+		set_reload_timer(null);
+	}
+});
+
+/**
+ * その他
+ */
+const modal_loader = document.getElementById('modal-loader');
+
+// ローダーの表示・非表示
+function showLoader(show = true) {
+	modal_loader.style.display = show ? 'block' : 'none';
+}
+
+draw_valuation_table(); // 初回の描画
+</script>
+
+{% include(path('/common/.footer.twig')) %}

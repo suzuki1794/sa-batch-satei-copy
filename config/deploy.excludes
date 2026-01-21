@@ -1,0 +1,40 @@
+# exclude list
+
+- .gitignore
+- /.git/
+- /.vscode/
+- /vendor/
+- /storage/
+- /test/
+- /env.php
+- /config/env.*
+- /view/**/*.env.*
+- /backup/
+- .env
+- _sample.*
+- *.scss
+- *.log
+- *.tmp
+- *.zip
+- *.gz
+- .DS_Store
+- Thumbs.db
+- /README.MD
+
+# ダウンロード用ファイル以外のdocを除外
++ /doc/downloadable/
+- /doc/*
+
+# LB health check
+- /public/healthcheck.html
+
+# テスト|デバッグ|運用系
+- __*
+
+# minifyしてないjsを除外
++ *.min.js
+- *.js
+
+# composer.lock以外のlockを除外
++ composer.lock
+- *.lock

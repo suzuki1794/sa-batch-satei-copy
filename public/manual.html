@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja" data-google-analytics-opt-out=""><head>
+	<meta charset="utf-8">
+	<title>マニュアル バッチ査定</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {
+	background-color: #f8f8f8;
+	color: #555;
+	font-family: Verdana, "BIZ UDGothic", Meiryo, "Meiryo UI", sans-serif;
+	font-size: 16px;
+	line-height: 22px;
+	a:link { color: #369; text-decoration: none; }
+	a:visited { color: #369; text-decoration: none; }
+	a:hover { color: #369; text-decoration: underline; }
+	a:active { color: #369; text-decoration: underline; }
+	margin:0; padding:0;
+}
+*{box-sizing: border-box;}
+header{
+	position:fixed;
+	top:0;
+	left:0;
+	width:100%;
+	height:30px;
+	background:#fff;
+	margin:0;
+}
+.manual{
+	width: 100%;
+	display: flex;
+	margin: 0 0;
+	height: 100dvh ;
+}
+.side_wrapper{
+	background:#ddd;
+	-webkit-flex: 0 1 300px;
+	flex: 0 1 300px;
+	overflow-y: auto;
+
+}
+.side_content{
+	width: 100%;
+	height: calc( 100dvh - 60px);
+	padding: 30px 10px;
+}
+
+.main_wrapper{
+	-webkit-flex: 0 1 calc(100% - 300px);
+	flex: 0 1  calc(100% - 300px);
+	background-color: #f5f2e9;
+	padding: 0 20px 20px ;
+	overflow-y: auto;
+}
+.main_wrapper > section:last-child{
+		margin-bottom: 100px;
+	}
+
+ul{	margin-top:5px;}
+li{	padding:3px;}
+	
+table{border-collapse: collapse;}
+th,td{ border:1px solid #000;padding:5px 10px;}
+
+table th{ background:#efefef;}
+table td{ background:#fff;}
+
+h2,h3{padding:50px 10px 10px ;}
+h2{border-bottom:3px solid #ccc;}
+h3:before{content:"■ ";}
+
+
+.in_out{
+	overflow: auto;
+	max-height:400px;
+	a{font-weight:bold;}
+	a:link { color: #369; text-decoration: underline; }
+	a:visited { color: #369; text-decoration: underline; }
+	a:hover { color: #369; text-decoration: underline; }
+	a:active { color: #369; text-decoration: underline; }
+}
+.in_out table{
+	min-width: 1200px;
+	white-space: nowrap;
+	border-collapse:separate;
+	border-spacing:0;
+	border: 1px solid #000;
+
+}
+
+.in_out thead th {
+	position: -webkit-sticky;
+	position: sticky;
+	z-index: 1;
+	border: 1px solid #000;
+}
+.in_out thead tr:first-child th {  
+	top: 1px;
+}
+.in_out thead tr:nth-child(2) th {
+  top: 35px;
+}
+ /* 横スクロール時に固定する */
+ .in_out .col_sort, .in_out .col_no, .in_out .col_item,.in_out .col_req{
+	position: -webkit-sticky;
+	position: sticky;
+}
+thead th.col_sort,thead th.col_no,thead th.col_item,thead th.col_req{
+	z-index:10000;
+}
+ td.col_sort, td.col_no, td.col_item, td.col_req{
+	z-index:2;
+}
+.in_out .col_sort {
+	left: 1px;
+	width:40px;
+}
+.in_out .col_no {
+	left: 40px;
+	width:52px;
+
+}
+.in_out .col_item {
+	left: 92px;
+	width:240px;
+}
+.in_out .col_req {
+	left: 332px;
+	width:40px;
+}
+
+.col_sort{text-align: center;white-space:normal;}
+.col_no{text-align: center;}
+.col_req{text-align: center;}
+.col_in-col{width:40px;text-align: center;color:#632523;}
+.col_in{background:#FFFFCC;color:#632523;}
+.col_out{background:#D8E4BC;color:#366092;}
+.col_out-col{width:40px;text-align: center;color:#366092;}
+
+.unused,.unused td{background-color: #aaa;}
+#dropArea {
+    width: 300px;
+    height: 100px;
+    padding: 10px;
+    border: 2px dashed #999;
+    background: #eaeff7;
+}
+</style>
+<body>
+
+<main  class="manual">
+	<div class="side_wrapper">
+		<ul class="side_content">
+			<li>
+				<a href="#0">バッチ査定 マニュアル</a>
+				<ul class="side_content_sub">
+					<li><a href="#0_1">使い方の基本</a></li>
+					<li><a href="#0_2">CSVファイルについて</a></li>
+					<li><a href="#0_3">CSVのIN/OUT各項目について</a></li>
+					<li><a href="#0_4">相談/連絡先</a></li>
+				</ul>
+			</li>
+			<li><a href="#3">サンプルの除外方法</a></li>
+			<li>
+				<a href="#1">コード早見表</a>
+				<ul class="side_content_sub">
+					<li><a href="#1_1">抽出コード</a></li>
+					<li><a href="#1_2">建物種別コード</a></li>
+					<li><a href="#1_3">向きコード</a></li>
+				</ul>
+			</li>
+			<li><a href="#2">抽出条件の自動入力範囲</a>
+				<ul class="side_content_sub">
+					<li><a href="#2_8">バスあり</a></li>
+					<li><a href="#2_1">徒歩分数</a></li>
+					<li><a href="#2_2">築年数</a></li>
+					<li><a href="#2_3">建物種別</a></li>
+					<li><a href="#2_4">専有面積</a></li>
+					<li><a href="#2_5">最上階</a></li>
+					<li><a href="#2_6">駐車場サイン</a></li>
+					<li><a href="#2_7">エレベーターサイン</a></li>
+				</ul>
+			</li>
+			<li><a href="#0_0">賃料査定の仕組み</a></li>
+			<li><a href="#99">変更履歴</a></li>
+			<li></li>
+
+		</ul>
+	</div>
+    <div class="main_wrapper">
+		<h1 class="" id="0">バッチ査定 マニュアル</h1>
+		<section>
+			<h2 class="" id="0_1">使い方の基本</h2>
+			<ul>
+				<li><a href="/download/バッチ査定_IN.csv">バッチ査定_IN.csv</a>に、必須項目と必要に応じて他項目を入力します。</li>
+				<li><a href="/">バッチ査定画面</a>左上部「ここにファイルをドロップしてください」の枠内にcsvファイルをドラッグアンドドロップします。<br>
+					<div style="background-color: #f8f8f8;color: #555;font-size: 16px; line-height: 22px;padding:10px 20px;margin:10px 0;width:380px;">
+					<div>バッチ査定</div><br>
+					<div id="dropArea" class="">
+						ここにファイルをドロップしてください
+						<div style="margin:10px 0">
+							<input type="file" name="" id="" accept="" style="pointer-events: none;">
+						</div>
+					</div>
+					<div style="margin:15px 0">
+						<button type="button"  style="pointer-events: none;">アップロード</button>
+					</div>
+				</div>
+
+				</li>
+				<li>ファイル名が枠内に表示されたら、[アップロード]ボタンを押してください。<br>ファイルのアップロードが始まり、ステータスが「準備中」と表示されます。</li>
+				<li>ファイルの読み込みが完了すると、全行数が表示され、１行ずつ査定処理が開始され、「処理中」と表示されます。</li>
+				<li>処理が完了すると「正常終了」「警告終了(エラーデータあり)」のいずれかが表示され、結果ファイルのダウンロードができます。</li>	
+				<li>「出力ファイル」のリンクをクリックし、ファイルをダウンロードしてください。</li>	
+				<li>「準備中」「処理中」に[中断]ボタンを押すと、処理を中断することができます。<br>この場合「ユーザ操作による中止」と表示され、結果ファイルはDLできません。</li>
+				<li>「処理中」の査定があるときに、新たなCSVファイルをアップロードすると、「処理中」の査定が終了後、ID順に開始されます。</li>
+			</ul>
+			<h3 class="" id="0_2">アップロードするＣＳＶファイルについて</h3>
+			<ul>
+				<li><a href="/download/バッチ査定_IN.csv">バッチ査定_IN.csv</a>　左記リンクよりダウンロードいただけます。ファイル名は変更して構いません。</li>
+				<li>バッチ査定_IN.csvの各未使用項目列は削除せず、そのままご利用ください。</li>
+				<li>拡張子は.csvのファイルをアップロードして下さい。 zipファイルの場合は必ず中身はcsvとし、拡張子を除いて同名にしてください。</li>
+				<li>アップロードするＣＳＶは１ファイルあたり300MB以内、1,000,000行以内にしてください。</li>
+				<li>１ファイルあたりの処理が１２時間を超えると、システムにより強制的に中断されます。<br>大量の査定を実施する場合は、ファイルを分割するか、asp運用にご相談ください。</li>
+				<li>ＣＳＶ内１行分の査定で、サンプル数１万を超える、または０件の査定はエラーとなり、実行されません。<br>抽出条件を変更して、再度お試しください。</li>
+			</ul>	
+
+			<h3 class="" id="0_3">ＣＳＶファイル、IN/OUTの各項目について</h3>
+			入力必須欄について<br>
+			〇：入力必須、△：条件により入力必須、×：任意入力
+
+			<div class="in_out">
+				<table><thead><tr><th class='col_sort' rowspan=2>分類</th><th class='col_no' rowspan='2'>No.</th><th class='col_item' rowspan='2'>項目</th><th class='col_req' rowspan='2'>入力<br>必須</th><th class='col_in' colspan='2'>査定INファイル</th><th class='col_out' colspan='2'>査定OUTファイル</th><th class='col_memo' rowspan='2'>備考</th></tr>
+					<tr><th class='col_in col_in-col'>列</th><th class='col_in col_in-txt'>内容</th><th class='col_out col_out-col'>列</th><th class='col_out col_out-txt'>内容</th></tr></thead>
+					<tbody>
+					<tr><td class='col_sort col_out' >結果</td><td class='col_no'>1</td><td class='col_item'>査定ID(査定要求ID)</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>A</td><td class='col_out-txt'>システムで自動採番</td><td class='col_memo'></td></tr>
+					<tr><td class='col_sort col_in' rowspan=26>査定物件の条件</td><td class='col_no'>2</td><td class='col_item'>建物通番号</td><td class='col_req '>〇</td><td class='col_in-col '>A</td><td class='col_in-txt '>「建物通番号」と「住戸通番号」で　ユニークになるように採番<br>テキスト入力可※旧から変更</td><td class='col_out-col'>B</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'>テキスト入力可(最大50文字まで)※旧から変更</td></tr>
+					<tr><td class='col_no'>3</td><td class='col_item'>住戸通番号</td><td class='col_req '>〇</td><td class='col_in-col '>B</td><td class='col_in-txt '>（↑と同じ）</td><td class='col_out-col'>C</td><td class='col_out-txt'>0（固定値）</td><td class='col_memo'>テキスト入力可(最大50文字まで)※旧から変更</td></tr>
+					<tr><td class='col_no'>4</td><td class='col_item'>サンプル取得コード</td><td class='col_req '>〇</td><td class='col_in-col '>C</td><td class='col_in-txt '>0のみ有効</td><td class='col_out-col'>D</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>5</td><td class='col_item'>抽出方法コード</td><td class='col_req '>〇</td><td class='col_in-col '>D</td><td class='col_in-txt '>査定物件の<a href='#1_1'>抽出方法コード</a></td><td class='col_out-col'>E</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>6</td><td class='col_item'>所在地</td><td class='col_req '>×</td><td class='col_in-col '>E</td><td class='col_in-txt '>所在地（メモ欄）</td><td class='col_out-col'>F</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>7</td><td class='col_item'>徒歩分数</td><td class='col_req '>△</td><td class='col_in-col '>F</td><td class='col_in-txt '>査定物件の徒歩分数</td><td class='col_out-col'>G</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>8</td><td class='col_item'>バス分数</td><td class='col_req '>△</td><td class='col_in-col '>G</td><td class='col_in-txt '>査定物件のバス分数(乗車時間)</td><td class='col_out-col'>H</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>9</td><td class='col_item'>築年数</td><td class='col_req '>〇</td><td class='col_in-col '>H</td><td class='col_in-txt '>査定物件の築年数</td><td class='col_out-col'>I</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>10</td><td class='col_item'>建物種別コード</td><td class='col_req '>〇</td><td class='col_in-col '>I</td><td class='col_in-txt '>査定物件の<a href='#1_2'>建物種別コード</a></td><td class='col_out-col'>J</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>11</td><td class='col_item'>専有面積</td><td class='col_req '>〇</td><td class='col_in-col '>J</td><td class='col_in-txt '>査定物件の専有面積</td><td class='col_out-col'>K</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>12</td><td class='col_item'>向きコード</td><td class='col_req '>〇</td><td class='col_in-col '>K</td><td class='col_in-txt '>査定物件の<a href='#1_3'>向きコード</a></td><td class='col_out-col'>L</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>13</td><td class='col_item'>階数コード</td><td class='col_req '>〇</td><td class='col_in-col '>L</td><td class='col_in-txt '>査定物件の所在階</td><td class='col_out-col'>M</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>14</td><td class='col_item'>エレベーター</td><td class='col_req '>〇</td><td class='col_in-col '>M</td><td class='col_in-txt '>査定物件のエレベータ有無<br>1：エレベータあり、0：エレベータなし</td><td class='col_out-col'>N</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>15</td><td class='col_item'>最上階</td><td class='col_req '>×</td><td class='col_in-col '>N</td><td class='col_in-txt '>査定物件の最上階<br><a href=""#3"">類似サンプルを除外したい場合</a>は要入力。</td><td class='col_out-col'>O</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>16</td><td class='col_item'>駐車場コード</td><td class='col_req '>×</td><td class='col_in-col '>O</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>P</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>17</td><td class='col_item'>賃料及び管理費</td><td class='col_req '>×</td><td class='col_in-col '>P</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>Q</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>18</td><td class='col_item'>礼金</td><td class='col_req '>×</td><td class='col_in-col '>Q</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>R</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>19</td><td class='col_item'>敷引</td><td class='col_req '>×</td><td class='col_in-col '>R</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>S</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>20</td><td class='col_item'>他初期費</td><td class='col_req '>×</td><td class='col_in-col '>S</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>T</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>21</td><td class='col_item'>償却金</td><td class='col_req '>×</td><td class='col_in-col '>T</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>U</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>22</td><td class='col_item'>敷金</td><td class='col_req '>×</td><td class='col_in-col '>U</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>V</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>23</td><td class='col_item'>保証金</td><td class='col_req '>×</td><td class='col_in-col '>V</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>W</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>24</td><td class='col_item'>礼金月数</td><td class='col_req '>×</td><td class='col_in-col '>W</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>X</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>25</td><td class='col_item'>敷金月数</td><td class='col_req '>×</td><td class='col_in-col '>X</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>Y</td><td class='col_out-txt'>未使用</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>26</td><td class='col_item'>駅コード</td><td class='col_req '>△</td><td class='col_in-col '>Y</td><td class='col_in-txt '>査定物件の駅コード。「5.抽出方法コード」が駅(0)の時、入力必須。</td><td class='col_out-col'>Z</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>27</td><td class='col_item'>中心町丁目コード</td><td class='col_req '>△</td><td class='col_in-col '>Z</td><td class='col_in-txt '>査定物件の町丁目コード。(先頭0埋め、11桁)<br><a href=""#3"">類似サンプルを除外したい場合</a>は要入力。<br>「5.抽出方法コード」が駅以外(1～4)の時、入力必須。<br>市区町村査定では、その市区町村にある町丁目コードを入力。<br>例：札幌市厚別区 → 01108001001</td><td class='col_out-col'>AA</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_sort col_out' rowspan=2>結果</td><td class='col_no'>28</td><td class='col_item'>作成日時</td><td class='col_req unused'></td><td class='col_in-col unused'>AA</td><td class='col_in-txt unused'>出力時に上書きされる</td><td class='col_out-col'>AB</td><td class='col_out-txt'>作成日時</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>29</td><td class='col_item'>備考</td><td class='col_req unused'></td><td class='col_in-col unused'>AB</td><td class='col_in-txt unused'>出力時に上書きされる</td><td class='col_out-col'>AC</td><td class='col_out-txt'>査定の入力項目に問題があればここに出力される。</td><td class='col_memo'></td></tr>
+					<tr><td class='col_sort col_in' rowspan=5>メモ欄</td><td class='col_no'>30</td><td class='col_item'>Key1</td><td class='col_req '>×</td><td class='col_in-col '>AC</td><td class='col_in-txt '>Key1（メモ欄：全角１０字まで）</td><td class='col_out-col'>AD</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>31</td><td class='col_item'>Key2</td><td class='col_req '>×</td><td class='col_in-col '>AD</td><td class='col_in-txt '>Key2（メモ欄：全角１０字まで）</td><td class='col_out-col'>AE</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>32</td><td class='col_item'>Key3</td><td class='col_req '>×</td><td class='col_in-col '>AE</td><td class='col_in-txt '>Key3（メモ欄：全角１０字まで）</td><td class='col_out-col'>AF</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>33</td><td class='col_item'>交通</td><td class='col_req '>×</td><td class='col_in-col '>AF</td><td class='col_in-txt '>交通（メモ欄）</td><td class='col_out-col'>AG</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>34</td><td class='col_item'>沿線</td><td class='col_req '>×</td><td class='col_in-col '>AG</td><td class='col_in-txt '>沿線（メモ欄）</td><td class='col_out-col'>AH</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_sort col_out' rowspan=1>結果</td><td class='col_no'>35</td><td class='col_item'>駅名</td><td class='col_req unused'></td><td class='col_in-col unused'>AH</td><td class='col_in-txt unused'>出力時に上書きされる</td><td class='col_out-col'>AI</td><td class='col_out-txt'>査定INファイルの駅コードの駅名（asp_stationより取得）</td><td class='col_memo'></td></tr>
+					<tr><td class='col_sort col_in' rowspan=16>抽出条件</td><td class='col_no'>36</td><td class='col_item'>バス有無</td><td class='col_req '>×</td><td class='col_in-col '>AI</td><td class='col_in-txt '>０：なし、1：あり、未入力：指定なし</td><td class='col_out-col'>AJ</td><td class='col_out-txt'>査定INファイルに入力した値。未入力で<br>「5.抽出方法コード」が０(駅)の時、０。<br>「5.抽出方法コード」が駅以外では、抽出条件に使用しない。</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>37</td><td class='col_item'>時点</td><td class='col_req '>〇</td><td class='col_in-col '>AJ</td><td class='col_in-txt '>1～12（出力するサンプル月数）</td><td class='col_out-col'>AK</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>38</td><td class='col_item'>空室月数_以上</td><td class='col_req '>×</td><td class='col_in-col '>AK</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>AL</td><td class='col_out-txt'>（空）</td><td class='col_memo'></td></tr>
+					<tr class='unused'><td class='col_no'>39</td><td class='col_item'>空室月数_未満</td><td class='col_req '>×</td><td class='col_in-col '>AL</td><td class='col_in-txt '>未使用</td><td class='col_out-col'>AM</td><td class='col_out-txt'>（空）</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>40</td><td class='col_item'>徒歩分数_以上</td><td class='col_req '>×</td><td class='col_in-col '>AM</td><td class='col_in-txt '>抽出するサンプルの徒歩分数範囲（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AN</td><td class='col_out-txt'>サンプル抽出時に適用した徒歩分数の下限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>41</td><td class='col_item'>徒歩分数_未満</td><td class='col_req '>×</td><td class='col_in-col '>AN</td><td class='col_in-txt '>抽出するサンプルの徒歩分数範囲（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AO</td><td class='col_out-txt'>サンプル抽出時に適用した徒歩分数の上限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>42</td><td class='col_item'>築年数_以上</td><td class='col_req '>×</td><td class='col_in-col '>AO</td><td class='col_in-txt '>抽出するサンプルの築年数範囲（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AP</td><td class='col_out-txt'>サンプル抽出時に適用した築年数の下限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>43</td><td class='col_item'>築年数_未満</td><td class='col_req '>×</td><td class='col_in-col '>AP</td><td class='col_in-txt '>抽出するサンプルの築年数範囲（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AQ</td><td class='col_out-txt'>サンプル抽出時に適用した築年数の下限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>44</td><td class='col_item'>物件種別_以上</td><td class='col_req '>×</td><td class='col_in-col '>AQ</td><td class='col_in-txt '>抽出するサンプルの建物種別コード（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AR</td><td class='col_out-txt'>サンプル抽出時に適用した建物種別コードの下限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>45</td><td class='col_item'>物件種別_未満</td><td class='col_req '>×</td><td class='col_in-col '>AR</td><td class='col_in-txt '>抽出するサンプルの建物種別コード（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AS</td><td class='col_out-txt'>サンプル抽出時に適用した建物種別コードの下限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>46</td><td class='col_item'>専有面積_以上</td><td class='col_req '>×</td><td class='col_in-col '>AS</td><td class='col_in-txt '>抽出するサンプルの専有面積（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AT</td><td class='col_out-txt'>サンプル抽出時に適用した専有面積の下限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>47</td><td class='col_item'>専有面積_未満</td><td class='col_req '>×</td><td class='col_in-col '>AT</td><td class='col_in-txt '>抽出するサンプルの専有面積（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AU</td><td class='col_out-txt'>サンプル抽出時に適用した専有面積の上限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>48</td><td class='col_item'>最上階_以上</td><td class='col_req '>×</td><td class='col_in-col '>AU</td><td class='col_in-txt '>サンプルの最上階範囲（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AV</td><td class='col_out-txt'>サンプル抽出時に適用した最上階の下限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>49</td><td class='col_item'>最上階_未満</td><td class='col_req '>×</td><td class='col_in-col '>AV</td><td class='col_in-txt '>サンプルの最上階範囲（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class='col_out-col'>AW</td><td class='col_out-txt'>サンプル抽出時に適用した最上階の上限</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>50</td><td class='col_item'>駐車場サイン</td><td class='col_req '>×</td><td class='col_in-col '>AW</td><td class='col_in-txt '>1： 駐車料金込み、0 ：駐車料金別または無し、空： 抽出条件に使用しない</td><td class='col_out-col'>AX</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>51</td><td class='col_item'>エレベーターサイン</td><td class='col_req '>×</td><td class='col_in-col '>AX</td><td class='col_in-txt '>1： あり、0 ：なし、空： 抽出条件に使用しない</td><td class='col_out-col'>AY</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_sort col_out' rowspan=43>査定結果</td><td class='col_no'>52</td><td class='col_item'>町丁目名</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>AZ</td><td class='col_out-txt'>査定INファイルの中心町丁目コードから名称決定</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>53</td><td class='col_item'>向き</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BA</td><td class='col_out-txt'>査定INファイルの向きコードから名称決定</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>54</td><td class='col_item'>抽出方法</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BB</td><td class='col_out-txt'>査定INファイルの抽出方法コードから名称決定</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>55</td><td class='col_item'>建物種別</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BC</td><td class='col_out-txt'>査定INファイルの建物種別コードから名称決定</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>56</td><td class='col_item'>該当サンプル数</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BD</td><td class='col_out-txt'>サンプルデータの数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>57</td><td class='col_item'>平均敷金月数</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BE</td><td class='col_out-txt'>サンプルデータの敷金月数の平均</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>58</td><td class='col_item'>平均礼金月数</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BF</td><td class='col_out-txt'>サンプルデータの礼金月数の平均</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>59</td><td class='col_item'>賃料管理費_平均</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BG</td><td class='col_out-txt'>サンプルデータの補正後賃料管理費の平均</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>60</td><td class='col_item'>賃料管理費_標準偏差</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BH</td><td class='col_out-txt'>サンプルデータの補正後賃料管理費の標本標準偏差</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>61</td><td class='col_item'>賃料管理費_礼金0</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BI</td><td class='col_out-txt'>礼金０か月の場合の補正後賃料管理費</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>62</td><td class='col_item'>賃料管理費_礼金1</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BJ</td><td class='col_out-txt'>礼金１か月の場合の補正後賃料管理費</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>63</td><td class='col_item'>賃料管理費_礼金2</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BK</td><td class='col_out-txt'>礼金２か月の場合の補正後賃料管理費</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>64</td><td class='col_item'>上限賃料</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BL</td><td class='col_out-txt'>偏差値70の場合の補正後賃料管理費</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>65</td><td class='col_item'>最高賃料</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BM</td><td class='col_out-txt'>補正後賃料管理費の最大値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>66</td><td class='col_item'>最低賃料</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BN</td><td class='col_out-txt'>補正後賃料管理費の最小値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>67</td><td class='col_item'>賃料管理費_1R/1K</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BO</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>1R/1Kのサンプルデータのみで算出した賃料管理費_礼金1</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>68</td><td class='col_item'>サンプル数_1R/1K</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BP</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>1R/1Kのサンプルデータの数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>69</td><td class='col_item'>平均礼金月数_1R/1K</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BQ</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>1R/1Kのサンプルデータのみで算出した平均礼金月数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>70</td><td class='col_item'>賃料管理費_1DK/1LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BR</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが1DK/1LDK<br>のサンプルデータのみで算出した賃料管理費_礼金1</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>71</td><td class='col_item'>サンプル数_1DK/1LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BS</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>1DK/1LDKのサンプルデータの数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>72</td><td class='col_item'>平均礼金月数_1DK/1LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BT</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>1DK/1LDKのサンプルデータのみで算出した平均礼金月数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>73</td><td class='col_item'>賃料管理費_2K/2DK/2LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BU</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>2K/2DK/2LDKのサンプルデータのみで算出した賃料管理費_礼金1</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>74</td><td class='col_item'>サンプル数_2K/2DK/2LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BV</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>2K/2DK/2LDKのサンプルデータの数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>75</td><td class='col_item'>平均礼金月数_2K/2DK/2LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BW</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>2K/2DK/2LDKのサンプルデータのみで算出した平均礼金月数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>76</td><td class='col_item'>賃料管理費_3K/3DK/3LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BX</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>3K/3DK/3LDKのサンプルデータのみで算出した賃料管理費_礼金1</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>77</td><td class='col_item'>サンプル数_3K/3DK/3LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BY</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>3K/3DK/3LDKのサンプルデータの数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>78</td><td class='col_item'>平均礼金月数_3K/3DK/3LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>BZ</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>3K/3DK/3LDKのサンプルデータのみで算出した平均礼金月数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>79</td><td class='col_item'>賃料管理費_4K/4DK/4LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CA</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>4K/4DK/4LDKのサンプルデータのみで算出した賃料管理費_礼金1</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>80</td><td class='col_item'>サンプル数_4K/4DK/4LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CB</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>4K/4DK/4LDKのサンプルデータの数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>81</td><td class='col_item'>平均礼金月数_4K/4DK/4LDK</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CC</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>4K/4DK/4LDKのサンプルデータのみで算出した平均礼金月数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>82</td><td class='col_item'>賃料管理費_5K以上</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CD</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>5K以上のサンプルデータのみで算出した賃料管理費_礼金1</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>83</td><td class='col_item'>サンプル数_5K以上</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CE</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>5K以上のサンプルデータの数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>84</td><td class='col_item'>平均礼金月数_5K以上</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CF</td><td class='col_out-txt'>抽出したサンプルのうち、間取りが<br>5K以上のサンプルデータのみで算出した平均礼金月数</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>85</td><td class='col_item'>坪単価</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CG</td><td class='col_out-txt'>補正後賃料管理費の坪単価</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>86</td><td class='col_item'>坪単価_標準偏差</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CH</td><td class='col_out-txt'>補正後賃料管理費の坪単価の標準偏差</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>87</td><td class='col_item'>上限坪単価</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CI</td><td class='col_out-txt'>上限賃料管理費（偏差値70）の坪単価</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>88</td><td class='col_item'>最高坪単価</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CJ</td><td class='col_out-txt'>補正後賃料管理費の最大値の坪単価</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>89</td><td class='col_item'>最低坪単価</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CK</td><td class='col_out-txt'>補正後賃料管理費の最小値の坪単価</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>90</td><td class='col_item'>評価年月_以上</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CL</td><td class='col_out-txt'>サンプルデータのdateinputの最小値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>91</td><td class='col_item'>評価年月_以下</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CM</td><td class='col_out-txt'>サンプルデータのdateinputの最大値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>92</td><td class='col_item'>作成者</td><td class='col_req '>×</td><td class='col_in-col '>AY</td><td class='col_in-txt '>作成者名</td><td class='col_out-col'>CN</td><td class='col_out-txt'>査定INファイルに入力した値</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>93</td><td class='col_item'>処理状況</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CO</td><td class='col_out-txt'>「査定額」の計算結果　 1：処理済　-1：失敗</td><td class='col_memo'></td></tr>
+					<tr><td class='col_no'>94</td><td class='col_item'>補正前賃料_平均</td><td class='col_req unused'></td><td class='col_in-col unused'>-</td><td class='col_in-txt unused'>出力のみ</td><td class='col_out-col'>CP</td><td class='col_out-txt'>サンプル賃料の補正前賃料管理費の単純平均<br>※補正をかけない賃料管理費（asp_s01_resample.price_sum）の単純平均</td><td class='col_memo'></td></tr>
+					</tbody></table>
+
+					
+
+
+<!--	
+			<table>
+				<thead>
+				<tr><th class="col_sort" rowspan=2>分類</th>
+					<th class="col_no" rowspan=2>No.</th>
+					<th class="col_item" rowspan=2>項目</th>
+					<th class="col_req" rowspan=2>入力<br>必須</th>
+					<th class="col_in" colspan=2>査定INファイル</th>
+					<th class="col_out" colspan=2>査定OUTファイル</th>
+					<th class="col_memo" rowspan=2>備考</th>
+				</tr>
+				<tr>
+					<th class="col_in col_in-col">列</th>
+					<th class="col_in col_in-txt">内容</th>
+					<th class="col_out col_out-col">列</th>
+					<th class="col_out col_out-txt">内容</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td class="col_sort col_out"></td>
+					<td class="col_no">1</td>
+					<td class="col_item">査定ID</td>
+					<td class="col_req unused"></td>
+					<td class="col_in-col unused"></td>
+					<td class="col_in-txt unused">出力のみ</td>
+					<td class="col_out-col">A</td>
+					<td class="col_out-txt">システムで自動採番。</td>
+					<td class="col_memo"></td>
+				</tr>
+				<tr><td rowspan="26" class="col_sort col_in">査定物件の条件</td>
+					<td class="col_no">2</td>
+					<td class="col_item">建物通番号</td>
+					<td class="col_req">〇</td>
+					<td class="col_in-col">A</td>
+					<td class="col_in-txt" rowspan=2>「建物通番号」と「住戸通番号」で　ユニークになるように採番<br>テキスト入力可※旧から変更</td>
+					<td class="col_out-col">B</td>
+					<td class="col_out-txt">査定INファイルに入力した値</td>
+					<td class="col_memo">テキスト入力可(最大50文字まで)※旧から変更</td>
+				</tr>
+				<tr><td class="col_no">3</td><td class="col_item">住戸通番号</td><td class="col_req">〇</td><td class="col_in-col">B</td><td class="col_out-col">C</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo">テキスト入力可※旧から変更</td></tr>
+				<tr><td class="col_no">4</td><td class="col_item">サンプル取得コード</td><td class="col_req">〇</td><td class="col_in-col">C</td><td class="col_in-txt">0のみ有効</td><td class="col_out-col">D</td><td class="col_out-txt">0（固定値）</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">5</td><td class="col_item">抽出方法コード</td><td class="col_req">〇</td><td class="col_in-col">D</td><td class="col_in-txt">査定物件の<a href="#1_1">抽出方法コード</a></td><td class="col_out-col">E</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">6</td><td class="col_item">所在地</td><td class="col_req"></td><td class="col_in-col">E</td><td class="col_in-txt">所在地（メモ欄）</td><td class="col_out-col">F</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">7</td><td class="col_item">徒歩分数</td><td class="col_req">〇</td><td class="col_in-col">F</td><td class="col_in-txt">査定物件の徒歩分数</td><td class="col_out-col">G</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">8</td><td class="col_item">バス分数</td><td class="col_req">〇</td><td class="col_in-col">G</td><td class="col_in-txt">査定物件のバス分数(乗車時間)</td><td class="col_out-col">H</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">9</td><td class="col_item">築年数<a href="#3">※</a></td><td class="col_req">〇</td><td class="col_in-col">H</td><td class="col_in-txt">査定物件の築年数</td><td class="col_out-col">I</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">10</td><td class="col_item">建物種別コード</td><td class="col_req">〇</td><td class="col_in-col">I</td><td class="col_in-txt">査定物件の<a href="#1_2">建物種別コード</a></td><td class="col_out-col">J</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">11</td><td class="col_item">専有面積<a href="#3">※</a></td><td class="col_req">〇</td><td class="col_in-col">J</td><td class="col_in-txt">査定物件の専有面積</td><td class="col_out-col">K</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">12</td><td class="col_item">向きコード</td><td class="col_req">〇</td><td class="col_in-col">K</td><td class="col_in-txt">査定物件の<a href="#1_3">向きコード</a></td><td class="col_out-col">L</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">13</td><td class="col_item">階数コード</td><td class="col_req">〇</td><td class="col_in-col">L</td><td class="col_in-txt">査定物件の所在階</td><td class="col_out-col">M</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">14</td><td class="col_item">エレベーター</td><td class="col_req">〇</td><td class="col_in-col">M</td><td class="col_in-txt">査定物件のエレベータ有無<br>1：エレベータあり、0：エレベータなし</td><td class="col_out-col">N</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">15</td><td class="col_item">最上階<a href="#3">※</a></td><td class="col_req"></td><td class="col_in-col">N</td><td class="col_in-txt">査定物件の最上階<br><a href="#3">類似サンプルを除外したい場合</a>は要入力。</td><td class="col_out-col">0</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">16</td><td class="col_item">駐車場コード</td><td class="col_req"></td><td class="col_in-col">O</td><td class="col_in-txt">未使用</td><td class="col_out-col">P</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">17</td><td class="col_item">賃料及び管理費</td><td class="col_req"></td><td class="col_in-col">P</td><td class="col_in-txt">未使用</td><td class="col_out-col">Q</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">18</td><td class="col_item">礼金</td><td class="col_req"></td><td class="col_in-col">Q</td><td class="col_in-txt">未使用</td><td class="col_out-col">R</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">19</td><td class="col_item">敷引</td><td class="col_req"></td><td class="col_in-col">R</td><td class="col_in-txt">未使用</td><td class="col_out-col">S</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">20</td><td class="col_item">他初期費</td><td class="col_req"></td><td class="col_in-col">S</td><td class="col_in-txt">未使用</td><td class="col_out-col">T</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">21</td><td class="col_item">償却金</td><td class="col_req"></td><td class="col_in-col">T</td><td class="col_in-txt">未使用</td><td class="col_out-col">U</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">22</td><td class="col_item">敷金</td><td class="col_req"></td><td class="col_in-col">U</td><td class="col_in-txt">未使用</td><td class="col_out-col">V</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">23</td><td class="col_item">保証金</td><td class="col_req"></td><td class="col_in-col">V</td><td class="col_in-txt">未使用</td><td class="col_out-col">W</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">24</td><td class="col_item">礼金月数</td><td class="col_req"></td><td class="col_in-col">W</td><td class="col_in-txt">未使用</td><td class="col_out-col">X</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">25</td><td class="col_item">敷金月数</td><td class="col_req"></td><td class="col_in-col">X</td><td class="col_in-txt">未使用</td><td class="col_out-col">Y</td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">26</td><td class="col_item">駅コード</td><td class="col_req">△</td><td class="col_in-col">Y</td><td class="col_in-txt">査定物件の駅コード。「5.抽出方法コード」が駅(0)の時、入力必須。</td><td class="col_out-col">Z</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">27</td><td class="col_item">中心町丁目コード<a href="#3">※</a></td><td class="col_req">△</td><td class="col_in-col">Z</td><td class="col_in-txt">査定物件の町丁目コード。(先頭0埋め、11桁)<br><a href="#3">類似サンプルを除外したい場合</a>は要入力。<br>「5.抽出方法コード」が駅以外(1～4)の時、入力必須。<br>市区町村査定では、その市区町村にある町丁目コードを入力。<br>例：札幌市厚別区 → 01108001001</td><td class="col_out-col">AA</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_sort col_out" rowspan=2>結果</td><td class="col_no">28</td><td class="col_item">作成日時</td><td class="col_req"></td><td class="col_in-col">AA</td><td class="col_in-txt unused">出力時に上書きされる</td><td class="col_out-col">AB</td><td class="col_out-txt">作成日時</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">29</td><td class="col_item">備考</td><td class="col_req"></td><td class="col_in-col">AB</td><td class="col_in-txt unused">出力時に上書きされる</td><td class="col_out-col">AC</td><td class="col_out-txt">査定の入力項目に問題があればここに出力される。</td><td class="col_memo"></td></tr>
+				<tr><td class="col_sort" rowspan=5>メモ欄</td><td class="col_no">30</td><td class="col_item">Key1</td><td class="col_req"></td><td class="col_in-col">AC</td><td class="col_in-txt">Key1（メモ欄：全角１０字まで）</td><td class="col_out-col">AD</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">31</td><td class="col_item">Key2</td><td class="col_req"></td><td class="col_in-col">AD</td><td class="col_in-txt">Key2（メモ欄：全角１０字まで）</td><td class="col_out-col">AE</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">32</td><td class="col_item">Key3</td><td class="col_req"></td><td class="col_in-col">AE</td><td class="col_in-txt">Key3（メモ欄：全角１０字まで）</td><td class="col_out-col">AF</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">33</td><td class="col_item">交通</td><td class="col_req"></td><td class="col_in-col">AF</td><td class="col_in-txt">交通（メモ欄）</td><td class="col_out-col">AG</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">34</td><td class="col_item">沿線</td><td class="col_req"></td><td class="col_in-col">AG</td><td class="col_in-txt">沿線（メモ欄）</td><td class="col_out-col">AH</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_sort col_out">結果</td><td class="col_no">35</td><td class="col_item">駅名</td><td class="col_req"></td><td class="col_in-col">AH</td><td class="unused">出力時に上書きされる</td><td class="col_out-col">AI</td><td class="col_out-txt">査定INファイルの駅コードの駅名（asp_stationより取得）</td><td class="col_memo"></td></tr>
+				<tr><td class="col_sort col_in" rowspan=16>抽出条件</td><td class="col_no">36</td><td class="col_item">バスあり</td><td class="col_req"></td><td class="col_in-col">AI</td><td class="col_in-txt">０：なし、1：あり、未入力：指定なし</td><td class="col_out-col">AJ</td><td class="col_out-txt">査定INファイルに入力した値。未入力で<br>「5.抽出方法コード」が０(駅)の時、０。<br>「5.抽出方法コード」が駅以外では、抽出条件に使用しない。</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">37</td><td class="col_item">時点</td><td class="col_req">〇</td><td class="col_in-col">AJ</td><td class="col_in-txt">1～12（出力するサンプル月数）</td><td class="col_out-col">AK</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">38</td><td class="col_item">空室月数_以上</td><td class="col_req"></td><td class="col_in-col">AK</td><td class="col_in-txt">未使用</td><td class="col_out-col">AL</td><td class="col_out-txt">（空）</td><td class="col_memo"></td></tr>
+				<tr class="unused"><td class="col_no">39</td><td class="col_item">空室月数_以下</td><td class="col_req"></td><td class="col_in-col">AL</td><td class="col_in-txt">未使用</td><td class="col_out-col">AM</td><td class="col_out-txt">（空）</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">40</td><td class="col_item">徒歩_以上</td><td class="col_req"></td><td class="col_in-col">AM</td><td class="col_in-txt">抽出するサンプルの徒歩分数範囲（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col">AN</td><td class="col_out-txt">サンプル抽出時に適用した徒歩分数の下限</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">41</td><td class="col_item">徒歩_未満</td><td class="col_req"></td><td class="col_in-col">AN</td><td class="col_in-txt">抽出するサンプルの徒歩分数範囲（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col">AO</td><td class="col_out-txt">サンプル抽出時に適用した徒歩分数の上限</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">42</td><td class="col_item">築年数_以上</td><td class="col_req"></td><td class="col_in-col">AO</td><td class="col_in-txt">抽出するサンプルの築年数範囲（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col">AP</td><td class="col_out-txt">サンプル抽出時に適用した築年数の下限</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">43</td><td class="col_item">築年数_未満</td><td class="col_req"></td><td class="col_in-col">AP</td><td class="col_in-txt">抽出するサンプルの築年数範囲（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col">AQ</td><td class="col_out-txt">サンプル抽出時に適用した築年数の下限</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">44</td><td class="col_item">建物種別コード_以上</td><td class="col_req"></td><td class="col_in-col">AQ</td><td class="col_in-txt">抽出するサンプルの建物種別コード（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col"></td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">45</td><td class="col_item">建物種別コード_未満</td><td class="col_req"></td><td class="col_in-col">AR</td><td class="col_in-txt">抽出するサンプルの建物種別コード（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col"></td><td class="col_out-txt"></td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">46</td><td class="col_item">専有面積_以上</td><td class="col_req"></td><td class="col_in-col">AS</td><td class="col_in-txt">抽出するサンプルの専有面積（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col">AU</td><td class="col_out-txt">サンプル抽出時に適用した専有面積の下限</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">47</td><td class="col_item">専有面積_未満</td><td class="col_req"></td><td class="col_in-col">AT</td><td class="col_in-txt">抽出するサンプルの専有面積（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col">AU</td><td class="col_out-txt">サンプル抽出時に適用した専有面積の上限</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">48</td><td class="col_item">最上階_以上</td><td class="col_req"></td><td class="col_in-col">AU</td><td class="col_in-txt">サンプルの最上階範囲（以上）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col">AV</td><td class="col_out-txt">サンプル抽出時に適用した最上階の下限</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">49</td><td class="col_item">最上階_未満</td><td class="col_req"></td><td class="col_in-col">AV</td><td class="col_in-txt">サンプルの最上階範囲（未満）を指定。<br>未入力の場合、自動設定あり。</td><td class="col_out-col">AW</td><td class="col_out-txt">サンプル抽出時に適用した最上階の上限</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">50</td><td class="col_item">駐車場サイン</td><td class="col_req"></td><td class="col_in-col">AW</td><td class="col_in-txt">1： 駐車料金込み、0 ：駐車料金別または無し、空： 抽出条件に使用しない</td><td class="col_out-col">AX</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">51</td><td class="col_item">エレベーターサイン</td><td class="col_req"></td><td class="col_in-col">AX</td><td class="col_in-txt">1： あり、0 ：なし、空： 抽出条件に使用しない</td><td class="col_out-col">AY</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_sort col_out" rowspan=43>査定結果</td><td class="col_no">52</td><td class="col_item">町丁目名</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">AZ</td><td class="col_out-txt">査定INファイルの中心町丁目コードから名称決定</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">53</td><td class="col_item">向き</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BA</td><td class="col_out-txt">査定INファイルの向きコードから名称決定</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">54</td><td class="col_item">抽出方法</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BB</td><td class="col_out-txt">査定INファイルの抽出方法コードから名称決定</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">55</td><td class="col_item">建物種別</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BC</td><td class="col_out-txt">査定INファイルの建物種別コードから名称決定</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">56</td><td class="col_item">該当サンプル数</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BD</td><td class="col_out-txt">サンプルデータの数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">57</td><td class="col_item">平均敷金月数</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BE</td><td class="col_out-txt">サンプルデータの敷金月数の平均</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">58</td><td class="col_item">平均礼金月数</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BF</td><td class="col_out-txt">サンプルデータの礼金月数の平均</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">59</td><td class="col_item">賃料管理費_平均</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BG</td><td class="col_out-txt">サンプルデータの補正後賃料管理費の平均</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">60</td><td class="col_item">賃料管理費_標準偏差</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BH</td><td class="col_out-txt">サンプルデータの補正後賃料管理費の標本標準偏差</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">61</td><td class="col_item">賃料管理費_礼金0</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BI</td><td class="col_out-txt">礼金０か月の場合の補正後賃料管理費</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">62</td><td class="col_item">賃料管理費_礼金1</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BJ</td><td class="col_out-txt">礼金１か月の場合の補正後賃料管理費</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">63</td><td class="col_item">賃料管理費_礼金2</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BK</td><td class="col_out-txt">礼金２か月の場合の補正後賃料管理費</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">64</td><td class="col_item">上限賃料</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BL</td><td class="col_out-txt">偏差値70の場合の補正後賃料管理費</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">65</td><td class="col_item">最高賃料</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BM</td><td class="col_out-txt">補正後賃料管理費の最大値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">66</td><td class="col_item">最低賃料</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BN</td><td class="col_out-txt">補正後賃料管理費の最小値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">67</td><td class="col_item">賃料管理費_1R/1K</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BO</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>1R/1Kのサンプルデータのみで算出した賃料管理費_礼金1</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">68</td><td class="col_item">サンプル数_1R/1K</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BP</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>1R/1Kのサンプルデータの数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">69</td><td class="col_item">平均礼金月数_1R/1K</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BQ</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>1R/1Kのサンプルデータのみで算出した平均礼金月数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">70</td><td class="col_item">賃料管理費_1DK/1LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BR</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>1DK/1LDKのサンプルデータのみで算出した賃料管理費_礼金1</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">71</td><td class="col_item">サンプル数_1DK/1LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BS</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>1DK/1LDKのサンプルデータの数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">72</td><td class="col_item">平均礼金月数_1DK/1LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BT</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>1DK/1LDKのサンプルデータのみで算出した平均礼金月数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">73</td><td class="col_item">賃料管理費_2K/2DK/2LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BU</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>2K/2DK/2LDKのサンプルデータのみで算出した賃料管理費_礼金1</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">74</td><td class="col_item">サンプル数_2K/2DK/2LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BV</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>2K/2DK/2LDKのサンプルデータの数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">75</td><td class="col_item">平均礼金月数_2K/2DK/2LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BW</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>2K/2DK/2LDKのサンプルデータのみで算出した平均礼金月数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">76</td><td class="col_item">賃料管理費_3K/3DK/3LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BX</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>3K/3DK/3LDKのサンプルデータのみで算出した賃料管理費_礼金1</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">77</td><td class="col_item">サンプル数_3K/3DK/3LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BY</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>3K/3DK/3LDKのサンプルデータの数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">78</td><td class="col_item">平均礼金月数_3K/3DK/3LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">BZ</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>3K/3DK/3LDKのサンプルデータのみで算出した平均礼金月数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">79</td><td class="col_item">賃料管理費_4K/4DK/4LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CA</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>4K/4DK/4LDKのサンプルデータのみで算出した賃料管理費_礼金1</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">80</td><td class="col_item">サンプル数_4K/4DK/4LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CB</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>4K/4DK/4LDKのサンプルデータの数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">81</td><td class="col_item">平均礼金月数_4K/4DK/4LDK</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CC</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>4K/4DK/4LDKのサンプルデータのみで算出した平均礼金月数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">82</td><td class="col_item">賃料管理費_5K以上</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CD</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>5K以上のサンプルデータのみで算出した賃料管理費_礼金1</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">83</td><td class="col_item">サンプル数_5K以上</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CE</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>5K以上のサンプルデータの数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">84</td><td class="col_item">平均礼金月数_5K以上</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CF</td><td class="col_out-txt">抽出したサンプルのうち、間取りが<br>5K以上のサンプルデータのみで算出した平均礼金月数</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">85</td><td class="col_item">坪単価</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CG</td><td class="col_out-txt">補正後賃料管理費の坪単価</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">86</td><td class="col_item">坪単価_標準偏差</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CH</td><td class="col_out-txt">補正後賃料管理費の坪単価の標準偏差</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">87</td><td class="col_item">上限坪単価</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CI</td><td class="col_out-txt">上限賃料管理費（偏差値70）の坪単価</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">88</td><td class="col_item">最高坪単価</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CJ</td><td class="col_out-txt">補正後賃料管理費の最大値の坪単価</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">89</td><td class="col_item">最低坪単価</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CK</td><td class="col_out-txt">補正後賃料管理費の最小値の坪単価</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">90</td><td class="col_item">評価年月_以上</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CL</td><td class="col_out-txt">サンプルデータのdateinputの最小値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">91</td><td class="col_item">評価年月_以下</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CM</td><td class="col_out-txt">サンプルデータのdateinputの最大値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">92</td><td class="col_item">作成者</td><td class="col_req"></td><td class="col_in-col">AY</td><td class="col_in-txt">作成者名</td><td class="col_out-col">CN</td><td class="col_out-txt">査定INファイルに入力した値</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">93</td><td class="col_item">処理状況</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CO</td><td class="col_out-txt">「査定額」の計算結果　 1：処理済　-1：失敗</td><td class="col_memo"></td></tr>
+				<tr><td class="col_no">94</td><td class="col_item">補正前賃料_平均</td><td class="col_req unused">-</td><td class="col_in-col unused">-</td><td class="col_in-txt unused">出力のみ</td><td class="col_out-col">CP</td><td class="col_out-txt">サンプル賃料の補正前賃料管理費の単純平均<br>※補正をかけない賃料管理費（asp_s01_resample.price_sum）の単純平均</td><td class="col_memo"></td></tr>
+			</tbody>
+			</table>
+-->
+		</div>
+
+		<h3 class="" id="0_4">相談/連絡先</h3>
+		<ul><li><a href="mailto:asp@styleact.onmicrosoft.com">asp運用</a>：asp@styleact.onmicrosoft.com
+			<br>バッチ査定の処理で件数が増えない、処理が進まない、異常終了等不都合が発生した場合はasp運用に随時ご連絡ください。</li></ul>
+	</section>
+	<section>
+		<h2 class="" id="3">類似サンプルの除外方法</h2>
+		<div>「9.築年数」、「11.専有面積」、「15.最上階」、「27.町丁目コード」4項目全ての入力がある時、<br>以下の条件すべてに該当するサンプルが除外されます。
+			<br>
+			<ul>
+				<li>築年数-1 以上 ～ 築年数+1 以下</li>
+				<li>町丁目コードが同じ</li>
+				<li>専有面積の小数第一位で四捨五入した整数が同じ</li>
+				<li>最上階が同じ</li>
+			</ul>
+			</div>
+
+	</section>
+		<section>
+			<h2 class="" id="1">コード早見表</h2>
+			<div>
+				<h3 id="1_1">抽出コード</h3>
+				<table>
+					<tr><th>コード</th><th>抽出方法</th></tr>
+					<tr><td>0</td><td>駅</td></tr>
+					<tr><td>1</td><td>中心町丁目</td></tr>
+					<tr><td>2</td><td>周辺町丁目（400ｍ）</td></tr>
+					<tr><td>3</td><td>市区町村</td></tr>
+					<tr><td>4</td><td>周辺町丁目（800ｍ）</td></tr>
+				</table>
+			</div>
+			<div>
+				<h3 id="1_2">建物種別コード</h3>
+				<table>
+					<tr><th>コード</th><th>抽出方法</th></tr>
+					<tr><td>1</td><td>マンション</td></tr>
+					<tr><td>2</td><td>木造他</td></tr>
+					<tr><td>3</td><td>軽量鉄骨</td></tr>
+					<tr><td>4</td><td>重量鉄骨</td></tr>
+					<tr><td>5</td><td>戸建</td></tr>
+					<tr><td>6</td><td>テラスハウス</td></tr>
+				</table>
+			</div>
+			<div>
+				<h3 id="1_3">向きコード</h3>
+				<table>
+					<tr><th>コード</th><th>抽出方法</th></tr>
+					<tr><td>0</td><td>不明</td></tr>
+					<tr><td>1</td><td>北</td></tr>
+					<tr><td>2</td><td>西</td></tr>
+					<tr><td>3</td><td>南</td></tr>
+					<tr><td>4</td><td>東</td></tr>
+					<tr><td>5</td><td>西北、北西</td></tr>
+					<tr><td>6</td><td>東北、北東</td></tr>
+					<tr><td>7</td><td>西南、南西</td></tr>
+					<tr><td>8</td><td>東南、南東</td>
+				</table>
+				<div></div>
+			</div>
+		</section>
+		<section>
+			<h2 class="" id="2">抽出条件の自動入力範囲</h2>
+			<div>
+				抽出条件が未指定の場合、一部査定物件の入力値によって、抽出範囲が自動で設定されます。<br>
+				抽出範囲をINファイルで入力した場合は、基本的に入力値が優先されます。
+			</div>
+			<div>
+				<h3 id="2_8">バスあり</h3>
+				<div>「36.バスあり」は「8.バス分数」の影響を受けない。<br>「5.抽出方法コード」＝０(駅)の時、未入力の場合はバスなし(0)が適用されます。<br>「5.抽出方法コード」＝０(駅)で「36.バスあり」= 1の時のみ、抽出条件、バス補正の対象となります。</div>
+			</div>
+			<div>
+				<h3 id="2_1">徒歩分数</h3>
+				<div>「5.抽出方法コード」＝０(駅)の時のみ、「7.徒歩分数」、「36.バスあり」の値によって変化します。<br>「36.バスあり」= 1を指定した場合は、「40.徒歩分数_以上」、「41.徒歩分数_未満」に直接入力があっても無視されます。
+					<br>駅以外の時は、抽出範囲、徒歩分補正の対象となりません。<br><br></div>
+				<table>
+					<tr><th>「5.抽出方法コード」</th><th>「36.バスあり」</th><th>「40.徒歩分数_以上」</th><th>「41.徒歩分数_未満」</th></tr>
+					<tr><td rowspan="2">駅(0)</td><td>バスなし(0)</td><td>「7.徒歩分数」－5</td><td>「7.徒歩分数」＋6</td></tr>
+					<tr><td>バスあり(1)</td><td>15</td><td>999999</td></tr>
+					<tr><td>駅以外(1～4)</td><td>-</td><td>-</td><td>-</td></tr>
+				</table>									
+			</div>
+			<div>
+				<h3 id="2_2">築年数</h3>
+				<div>「42.築年数_以上」	「43.築年数_未満」は、未入力の場合、「9.築年数」の値によって以下が適用されます。<br><br></div>
+				<table>
+					<tr><th>「9.築年数」</th><th>「42.築年数_以上」</th><th>「43.築年数_未満」</th></tr>
+					<tr><td>０年</td><td>0</td><td>10</td></tr>
+					<tr><td>１年以上～１５年以下</td><td>0</td><td>16</td></tr>
+					<tr><td>１６年以上</td><td>「9.築年数」－10</td><td>「9.築年数」＋11</td></tr>
+				</table>
+			</div>
+			<div>
+				<h3 id="2_3">建物種別</h3>
+				<div>「44.建物種別コード_以上」	「44.建物種別コード_未満」は、未入力の場合、「10.建物種別コード」の値によって以下が適用されます。<br><br></div>
+				<table>
+					<tr><th>「10.建物種別コード」</th><th>「44.建物種別コード_以上」</th><th>「44.建物種別コード_未満」</th></tr>
+					<tr><td>マンション(1)</td><td>1</td><td>2</td></tr>
+					<tr><td>木造他(2)</td><td>2</td><td>5</td></tr>
+					<tr><td>軽量鉄骨(3)</td><td>2</td><td>5</td></tr>
+					<tr><td>重量鉄骨(4)</td><td>2</td><td>5</td></tr>
+					<tr><td>戸建(5)</td><td>5</td><td>6</td></tr>
+					<tr><td>テラスハウス(6)</td><td>6</td><td>7</td></tr>
+				</table>
+			</div>
+			<div>
+				<h3 id="2_4">専有面積</h3>
+				<div>「46.専有面積_以上」「47.専有面積_未満」は、未入力の場合、「11.専有面積」の入力値を元に、バッチ査定サンプル抽出条件面積レンジテーブル(bat_s01_dimension_condition)を参照し以下の方法で算出します。<br>
+					ブラウザ版では、class_id=1の値、ＡＰＩではclass_id=2が適用されます。
+					<ul>
+						<li>「11.専有面積」が「レンジテーブルの面積帯to」未満に該当する行を使用。</li>
+						<li>「11.専有面積」が小数の場合は、小数以下を切り捨てた整数を計算に使用。</li>
+						<li>「46.専有面積_以上」＝「11.専有面積」＋「レンジテーブルの抽出範囲from」</li>
+						<li>「47.専有面積_未満」＝「11.専有面積」＋「レンジテーブルの抽出範囲to」</li>
+						<li>例：査定物件の専有面積が30㎡の時<br>面積帯to=35の行が適用され、「46.専有面積_以上」＝30㎡、「46.専有面積_未満」＝40.01㎡となります。</li>
+						<li>例：査定物件の専有面積が50.25㎡の時<br>面積帯to=55の行が適用され、「46.専有面積_以上」＝42㎡、「46.専有面積_未満」＝58.01㎡となります。</li>
+					</ul>
+					以下、2024/06時点レンジテーブルの値です。変更される可能性があります。<br>
+					最新の情報は、bat_s01_dimension_conditionをご確認ください。<br><br>
+				</div>
+				<table>
+					<tr><th>面積帯to</th><th>抽出範囲from</th><th>抽出範囲to</th></tr>
+					<tr><td>25</td><td>-3</td><td>3.01</td></tr>
+					<tr><td>35</td><td>-5</td><td>5.01</td></tr>
+					<tr><td>45</td><td>-7</td><td>7.01</td></tr>
+					<tr><td>55</td><td>-8</td><td>8.01</td></tr>
+					<tr><td>65</td><td>-10</td><td>10.01</td></tr>
+					<tr><td>75</td><td>-12</td><td>12.01</td></tr>
+					<tr><td>85</td><td>-14</td><td>14.01</td></tr>
+					<tr><td>95</td><td>-16</td><td>16.01</td></tr>
+					<tr><td>105</td><td>-18</td><td>18.01</td></tr>
+					<tr><td>125</td><td>-20</td><td>20.01</td></tr>
+					<tr><td>155</td><td>-25</td><td>25.01</td></tr>
+					<tr><td>99999</td><td>-30</td><td>30.01</td></tr>
+				</table>
+			</div>
+			<div>
+				<h3 id="2_5">最上階</h3>
+				<div>「48.最上階_以上」「49.最上階_未満」は「15.最上階」の影響を受けません。未入力の場合、0～99999が適用されます。</div>
+			</div>
+			<div>
+				<h3 id="2_6">駐車場サイン</h3>
+				<div>「50.駐車場サイン」は「16.駐車場コード」の影響を受けません。未入力の場合、指定なし(null)が適用されます。</div>
+			</div>
+			<div>
+				<h3 id="2_7">エレベーターサイン</h3>
+				<div>「51.エレベーターサイン」は「14.エレベーター」の影響を受けません。未入力の場合、指定なし(null)が適用されます。</div>
+			</div>
+		</section>
+		<section>
+			<h2 class="" id="0_0">賃料査定の仕組み</h2>
+			<div>査定条件を入れてバッチ査定を流すと、このような流れの処理↓が発生しています。</div>
+			<ul>
+				<li>１、サンプルの位置を特定する（駅、町丁目）</li>
+				<li>２、その位置の補正係数テーブル（駅・町丁目 / 専有面積 /向き/ 階数 / 建物種別）を抽出する（※１）</li>
+				<li>３、指定条件のサンプルをその場所周辺で抽出する</li>
+				<li>４、３に対して２を掛けて全サンプルに補正後の賃料を出す</li>
+				<li>５、上記の平均を出す</li>
+				<li>（※１）補正係数テーブルについて<br>
+					場所や面積等に当社オリジナルの補正係数を設定している<br>
+					その係数をサンプルに掛けることで、指定した条件と同条件の場合の賃料を算出できる
+				</li>
+				
+			</ul>
+			<div>【査定元データ】cloud-honサーバのasp_s01_re_sampleテーブル<br>
+				（asphonサーバのasp.asp_s01_resamplesテーブルも同等の内容）
+			</div>
+	
+		</section>
+		<section>
+			<h2 class="" id="99">変更履歴</h2>
+			<table>
+				<tr><th>更新日</th><th>内容</th><th>課題</th><th>MEMO</th></tr>
+				<!-- <tr><td>yyyy.mm.dd</td><td></td><td><a href="https://sumai-surf.backlog.jp/view/CLOUD_3RD-">CLOUD_3RD-</a></td><td></td></tr> -->
+				<tr><td>2024.08.14</td>
+					<td>主にバックエンドのリニューアルを実施、併せて以下変更しました。<br>
+						<ul>
+							<li>DBをmysqlからpostgresに変更<br>この影響で前の環境から、小数5桁以降および計算結果に1円単位のずれが生じる場合あり</li>
+							<li>ブラウザで自動リロードをOFFにする機能を追加</li>
+							<li>自動リロード時間、3000件以下の場合は3秒、1万件以下の場合は5秒、1万件を超える場合は通常時と同じ10秒</li>
+							<li>アップロード用CSV(空)のダウンロードと使い方に関する注意書き追加</li>
+							<li>ファイル読み込み中のステータス「準備中」を追加<br>行数の多いCSVをアップロードすると、処理中になるまで時間がかかる場合あり</li>
+							<li>入力エラーのある行は、コードから名称への変換をしない(駅名、町丁目名、方角、など)</li>
+							<li>該当サンプル数が10000件を超える場合、備考にサンプル制限越えエラーメッセージ、査定なし</li>
+							<li>「60.賃料管理費_標準偏差」「86.坪単価_標準偏差」が計算結果で0の時、0を出力（サンプル数が1以下の時は、null）</li>
+							<li>「2.建物通番号」「3.住戸通番号」に文字列入力時、結果CSVにそのまま出力。(最大50文字まで) 例：〇〇マンション、2-D等</li>
+							<li>「9.築年数」が16以上の時、「43.築年数_未満」の自動入力値 +10 → <b>+11</b></li>
+							<li>「15.最上階」の入力値、階数と同様の1～60の制限設置</li>
+							<li>「50.駐車場サイン」に規定値以外がある場合、入力値エラー、査定なし</li>
+							<li>類似物件の除外がすべての抽出コードに対応</li>
+							<li>場合により、査定物件の市区町村を元に補正係数を決定<br> → <b>サンプルの市区町村</b>を元に補正係数を決定</li>
+							<!--
+							<li>徒歩分数、バス分数、築年数、タイプ、階数、向きの補正値の計算式を一部変更<br>
+								基準面積での補正係数 × 査定物件の面積 の部分を<br>
+								 → 基準面積での補正係数 × 査定物件の面積/基準面積 (0.5以上 1.5以下に限定)
+							</li>
+							-->
+							<li>履歴一覧は、最大200件まで閲覧可能</li>
+							<li>過去データ保存期限3ヶ月とし、期限切れのデータは削除</li>
+						</ul>
+					</td>
+					<td><a href="https://sumai-surf.backlog.jp/view/CLOUD_3RD-167">CLOUD_3RD-167</a></td><td></td></tr>
+			</table>
+		</section>
+</main>
+
+<footer>
+</footer>
+
+
+
+</body></html>
